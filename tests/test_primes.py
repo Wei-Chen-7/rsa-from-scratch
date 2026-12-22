@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import random
 
+import pytest
+
 from rsa_scratch import (
     generate_distinct_primes,
     generate_prime,
@@ -60,6 +62,12 @@ def test_generate_prime_small_is_genuinely_prime():
     for _ in range(20):
         p = generate_prime(20)
         assert is_prime_trial_division(p)
+
+
+def test_generate_distinct_primes_rejects_two_bits():
+    # generate_prime(2) can only ever return 3, so a distinct pair is impossible.
+    with pytest.raises(ValueError):
+        generate_distinct_primes(2)
 
 
 def test_generate_distinct_primes_are_distinct_and_prime():

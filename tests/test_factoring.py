@@ -82,3 +82,24 @@ def test_recover_private_exponent_matches_real_key():
 def test_factor_semiprime_rejects_prime():
     with pytest.raises(ValueError):
         factor_semiprime(7919)
+
+
+def test_factor_semiprime_rejects_more_than_two_primes():
+    # Splitting 105 into 3 * 35 would give a wrong phi and so a wrong d.
+    for n in (8, 105, 1001, 101 * 103 * 107):
+        with pytest.raises(ValueError):
+            factor_semiprime(n)
+        with pytest.raises(ValueError):
+            recover_private_exponent(n, 65537)
+
+
+def test_recover_private_exponent_when_p_equals_q():
+    # phi(p^2) is p * (p - 1), not (p - 1)^2.
+    for p in (5, 7, 11, 101):
+        n = p * p
+        e = 7 if p != 7 else 5
+        assert factor_semiprime(n) == (p, p)
+        d = recover_private_exponent(n, e)
+        for m in range(1, n):
+            if m % p:
+                assert pow(pow(m, e, n), d, n) == m

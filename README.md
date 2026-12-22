@@ -4,7 +4,7 @@
 
 A from-first-principles implementation of **RSA public-key cryptography** in pure
 Python — standard library only, no `cryptography`, no `pycryptodome`, nothing but
-`secrets`, `hashlib`, and integer arithmetic. It exists to make the number theory
+`secrets`, `hashlib`, `hmac.compare_digest`, and integer arithmetic. It exists to make the number theory
 behind RSA legible: every moving part (primality testing, key generation, modular
 exponentiation, padding, signatures, and the factoring attacks that break it) is
 written out and tested rather than imported.
@@ -100,7 +100,8 @@ decrypt:  m = c^d mod n
 ```
 
 These invert each other because `e·d ≡ 1 (mod φ(n))`, and by Euler's theorem
-`m^(e·d) ≡ m (mod n)` for every `m` in `[0, n)`. We compute the powers with
+`m^(e·d) ≡ m (mod n)` for every `m` coprime to `n` (checking mod `p` and mod `q`
+separately extends this to every `m` in `[0, n)`). We compute the powers with
 **square-and-multiply** ([`mod_exp`](rsa_scratch/numtheory.py)) so the work is
 `O(log e)` multiplications instead of forming the astronomically huge `m^e`.
 Decryption uses the **Chinese Remainder Theorem** (working mod `p` and `q`

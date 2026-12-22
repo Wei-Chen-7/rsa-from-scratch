@@ -67,6 +67,7 @@ def test_pad_unpad_unit_round_trip():
 
 def test_unpad_rejects_bad_header():
     k = 64
-    bad = b"\x00\x01" + b"\xff" * 40 + b"\x00" + b"data" * 5
-    with pytest.raises(ValueError):
-        pkcs1_v15_unpad_encrypt(bad[:k], k)
+    bad = b"\x00\x01" + b"\xff" * 41 + b"\x00" + b"data" * 5
+    assert len(bad) == k  # otherwise the length check fires, not the header one
+    with pytest.raises(ValueError, match="header"):
+        pkcs1_v15_unpad_encrypt(bad, k)

@@ -110,6 +110,10 @@ def generate_prime(bits: int, rounds: int = 40) -> int:
 
 def generate_distinct_primes(bits: int, rounds: int = 40) -> tuple[int, int]:
     """Return two distinct primes of ``bits`` bits each (for p and q)."""
+    if bits < 3:
+        # generate_prime forces the top and bottom bits, so 2 bits always gives 3
+        # and the search for a different q would never end.
+        raise ValueError("two distinct primes need at least 3 bits each")
     p = generate_prime(bits, rounds)
     while True:
         q = generate_prime(bits, rounds)

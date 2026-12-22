@@ -28,6 +28,15 @@ def test_extended_gcd_bezout_identity():
         assert a * x + b * y == g  # Bezout's identity holds exactly
 
 
+def test_extended_gcd_with_negative_inputs():
+    # gcd is non-negative by definition, whatever the signs of the inputs.
+    for a in range(-20, 21):
+        for b in range(-20, 21):
+            g, x, y = extended_gcd(a, b)
+            assert g == gcd(a, b) == math.gcd(a, b)
+            assert a * x + b * y == g
+
+
 def test_mod_inverse_against_brute_force():
     # For small moduli, verify mod_inverse agrees with an exhaustive search.
     for m in range(2, 60):
@@ -56,6 +65,13 @@ def test_mod_exp_matches_builtin_pow():
         exp = rng.randint(0, 10**4)
         mod = rng.randint(1, 10**9) + 1
         assert mod_exp(base, exp, mod) == pow(base, exp, mod)
+
+
+def test_mod_exp_modulus_one_is_always_zero():
+    # Everything is congruent to 0 modulo 1, including x**0.
+    for base in (0, 1, 5):
+        for exp in (0, 1, 7):
+            assert mod_exp(base, exp, 1) == pow(base, exp, 1) == 0
 
 
 def test_mod_exp_negative_exponent():

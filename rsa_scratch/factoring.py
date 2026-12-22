@@ -45,9 +45,9 @@ def trial_division(n: int) -> int | None:
 def pollards_rho(n: int, max_iterations: int = 1_000_000) -> int | None:
     """Return a nontrivial factor of ``n`` using Pollard's rho (Brent variant).
 
-    Returns ``None`` for primes, for 1, or if no factor is found within
-    ``max_iterations`` (rho is probabilistic -- callers may retry with a
-    different constant ``c``). Expected cost is ~O(n^{1/4}), so it reaches
+    Returns ``None`` for primes, for 1, or if no factor is found. Up to 19
+    polynomials ``v^2 + c`` are tried, and ``max_iterations`` is the approximate
+    budget for *each* of them, not for the whole call. Expected cost is ~O(n^{1/4}), so it reaches
     moduli that trial division could never touch in reasonable time.
     """
     if n < 2 or is_probable_prime(n):
@@ -92,8 +92,8 @@ def factor_semiprime(n: int) -> tuple[int, int]:
     """Factor an RSA modulus ``n = p * q`` into its two prime factors.
 
     Tries Pollard's rho first, falling back to trial division. Raises
-    :class:`ValueError` if ``n`` does not split into two factors (e.g. it is
-    prime). Intended for the RSA semiprimes produced by this library.
+    :class:`ValueError` if ``n`` is not a product of exactly two primes (e.g. it
+    is prime, or has three prime factors). Intended for the RSA semiprimes produced by this library.
     """
     p = pollards_rho(n)
     if p is None:
@@ -103,6 +103,9 @@ def factor_semiprime(n: int) -> tuple[int, int]:
     q = n // p
     if p * q != n:
         raise ValueError(f"internal error: {p} * {q} != {n}")
+    # A composite "factor" would silently give a wrong phi, hence a wrong d.
+    if not (is_probable_prime(p) and is_probable_prime(q)):
+        raise ValueError(f"{n} is not a product of exactly two primes")
     return (p, q) if p <= q else (q, p)
 
 
@@ -110,8 +113,9 @@ def recover_private_exponent(n: int, e: int) -> int:
     """Break an RSA key: recover the private exponent ``d`` from ``(n, e)``.
 
     This is the whole attack. Factor ``n`` to get ``p`` and ``q``, rebuild
-    ``phi = (p-1)(q-1)``, then invert ``e`` modulo ``phi``.
+    ``phi = (p-1)(q-1)``, then invert ``e`` modulo ``phi``. (In the degenerate
+    case ``p == q``, which real keys avoid, ``phi(p^2) = p(p-1)`` instead.)
     """
     p, q = factor_semiprime(n)
-    phi = (p - 1) * (q - 1)
+    phi = p * (p - 1) if p == q else (p - 1) * (q - 1)
     return mod_inverse(e, phi)

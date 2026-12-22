@@ -32,6 +32,10 @@ def extended_gcd(a: int, b: int) -> tuple[int, int, int]:
         old_r, r = r, old_r - q * r
         old_s, s = s, old_s - q * s
         old_t, t = t, old_t - q * t
+    # With negative inputs the loop can end on -gcd(a, b); flip all three signs so
+    # the identity still holds and g is the (non-negative) gcd.
+    if old_r < 0:
+        old_r, old_s, old_t = -old_r, -old_s, -old_t
     # old_r == gcd(a, b); old_s, old_t are the Bezout coefficients.
     return old_r, old_s, old_t
 
@@ -67,7 +71,7 @@ def mod_exp(base: int, exponent: int, modulus: int) -> int:
         # Negative exponent => multiply the inverse |exponent| times.
         base = mod_inverse(base, modulus)
         exponent = -exponent
-    result = 1
+    result = 1 % modulus  # 1, except modulo 1 where everything is 0
     base %= modulus
     while exponent > 0:
         if exponent & 1:  # current low bit set -> fold base into result
