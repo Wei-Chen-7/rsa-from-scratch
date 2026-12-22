@@ -237,7 +237,7 @@ The suite validates, among other things:
 - **The attack works:** `recover_private_exponent(n, e)` reproduces the real `d`
   for small keys by factoring `n`.
 
-CI runs the suite on Python 3.9–3.12 on every push via GitHub Actions.
+CI runs the suite on Python 3.10–3.12 on every push via GitHub Actions.
 
 ---
 

@@ -7,7 +7,7 @@ name = "rsa-scratch"
 version = "0.1.0"
 description = "RSA public-key cryptography implemented from first principles in pure Python (educational only)."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "rsa-from-scratch contributors" }]
 keywords = ["rsa", "cryptography", "education", "number-theory", "miller-rabin"]
